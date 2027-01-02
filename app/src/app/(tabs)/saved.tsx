@@ -1,12 +1,16 @@
-import { useState } from "react";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { AccessibilityInfo, FlatList, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { IconButton } from "@/components/icon-button";
+import { RemovedBar, type Removal } from "@/components/removed-bar";
 import { TabRow } from "@/components/tab-row";
 import { TitleRow } from "@/components/title-row";
-import { setMark, useHistory, type HistoryEntry } from "@/lib/history";
-import { toggleSaved, useSaved } from "@/lib/saved";
+import type { MediaItem } from "@/lib/api";
+import { feelChoice, feelNext } from "@/lib/haptics";
+import { marksStore, setMark, useHistory, type HistoryEntry, type Mark } from "@/lib/history";
+import { removeSaved, restoreSaved, useSaved } from "@/lib/saved";
 import { colors, space, type } from "@/lib/theme";
 
 const LISTS = ["saved", "history"] as const;
@@ -16,12 +20,43 @@ const EMPTY = {
   history: "Every pick you're shown is listed here, so you can go back to one.",
 };
 
+/** A removal, with the mark the title had, so that undo can bring both back. */
+interface Undoable extends Removal {
+  markBefore: Mark | null;
+}
+
 export default function SavedScreen() {
   const [list, setList] = useState<(typeof LISTS)[number]>("saved");
+  const [removal, setRemoval] = useState<Undoable | null>(null);
   const saved = useSaved();
   const history = useHistory();
   const entries: HistoryEntry[] =
     list === "history" ? history : saved.map((item) => ({ item, mark: null, at: 0 }));
+
+  // Elsewhere the title may be saved again, so the offer ends with the screen.
+  useFocusEffect(useCallback(() => () => setRemoval(null), []));
+
+  function remove(item: MediaItem) {
+    const markBefore = marksStore.get()[item.id]?.mark ?? null;
+    feelNext();
+    setRemoval({ removed: removeSaved(item), markBefore, isSeen: markBefore === "seen" });
+    AccessibilityInfo.announceForAccessibility(`Removed ${item.title}`);
+  }
+
+  // Taking a title off the list because it was watched isn't a dislike. The mark
+  // says so, and keeps the title from being dealt again.
+  function markSeen({ removed, markBefore }: Undoable) {
+    feelChoice();
+    setMark(removed.item, "seen");
+    setRemoval({ removed, markBefore, isSeen: true });
+  }
+
+  function undo({ removed, markBefore, isSeen }: Undoable) {
+    feelNext();
+    restoreSaved(removed);
+    if (isSeen && markBefore !== "seen") setMark(removed.item, markBefore);
+    setRemoval(null);
+  }
 
   return (
     <SafeAreaView style={styles.screen} edges={["top"]}>
@@ -43,7 +78,7 @@ export default function SavedScreen() {
                 <IconButton
                   icon="saved"
                   label={`Remove ${item.title} from saved`}
-                  onPress={() => toggleSaved(item)}
+                  onPress={() => remove(item)}
                 />
               }
             />
@@ -64,6 +99,14 @@ export default function SavedScreen() {
           )
         }
       />
+      {removal && (
+        <RemovedBar
+          removal={removal}
+          onSeen={() => markSeen(removal)}
+          onUndo={() => undo(removal)}
+          onDone={() => setRemoval(null)}
+        />
+      )}
     </SafeAreaView>
   );
 }

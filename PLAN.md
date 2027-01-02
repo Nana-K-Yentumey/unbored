@@ -242,6 +242,9 @@ survive an app restart.
       the answer itself.
 - [x] Saved titles aren't dealt again. They used to come back after 100 other
       picks. The app turns them away itself, so the list isn't sent.
+- [x] Undo for a title removed from Saved, and "Seen it" beside it. Removing a
+      title takes back its effect on the weights, as if it was never liked, which
+      is wrong for one that was watched and enjoyed.
 - [x] API picks at random, weighted by rating, genre weights and a little by
       popularity (`api/src/pick.ts`). Simpler than the ranked score first
       planned: there is too little feedback per person to tune one.
