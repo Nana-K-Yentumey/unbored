@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { AccessibilityInfo } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { createGestureController } from "react-native-gesture-handler/jest-utils";
 
@@ -76,7 +77,7 @@ async function swipe(id: string, translationX: number, { velocityX = 0, canceled
     finger.begin();
     finger.activate();
     finger.update({ translationX });
-    if (canceled) finger.cancel();
+    if (canceled) finger.cancel({ translationX, velocityX });
     else finger.end({ translationX, velocityX });
   });
   await pass(SWIPE_MS);
@@ -157,6 +158,12 @@ describe("swiping a saved title", () => {
     expect(savedIds()).toEqual(["b", "a"]);
   });
 
+  it("removes it from 35% of the width on", async () => {
+    await openWith(title("a"));
+    await swipe("a", -275);
+    expect(savedIds()).toEqual([]);
+  });
+
   it("removes it after a short flick", async () => {
     await openWith(title("a"));
     await swipe("a", -40, { velocityX: -1200 });
@@ -164,7 +171,7 @@ describe("swiping a saved title", () => {
   });
 
   it.each([
-    ["a short drag", -60, {}],
+    ["a drag of less than 35% of the width", -250, {}],
     ["a drag to the right", 400, { velocityX: 1200 }],
     ["a drag that is flicked back", -40, { velocityX: 1200 }],
     ["a drag that the phone takes over", -400, { canceled: true }],
@@ -221,6 +228,22 @@ describe("removing a saved title", () => {
     await pass(3000);
     expect(screen.queryByText("Removed Film a")).toBeNull();
     expect(savedIds()).toEqual([]);
+  });
+
+  it("tells a screen reader where the way back is", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    await openWith(title("a"));
+    await remove("a");
+    expect(announce).toHaveBeenLastCalledWith(expect.stringMatching(/^Removed Film a\. Undo is/));
+  });
+
+  it("doesn't offer it either when the screen is left while the row slides away", async () => {
+    await openWith(title("a"));
+    await press("Remove Film a from saved");
+    await act(async () => mockLeaveScreen?.());
+    await pass(SWIPE_MS);
+    expect(savedIds()).toEqual([]);
+    expect(screen.queryByText("Removed Film a")).toBeNull();
   });
 
   it("stops offering the way back when the screen is left", async () => {

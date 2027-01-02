@@ -1,5 +1,5 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { AccessibilityInfo, StyleSheet, Text, View } from "react-native";
 import Animated, { LinearTransition, ReduceMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -56,7 +56,16 @@ export default function SavedScreen() {
   const empty = list === "saved" && isFiltered ? "filtered" : list;
 
   // Elsewhere the title may be saved again, so the offer ends with the screen.
-  useFocusEffect(useCallback(() => () => setRemoval(null), []));
+  const isFocused = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      isFocused.current = true;
+      return () => {
+        isFocused.current = false;
+        setRemoval(null);
+      };
+    }, [])
+  );
 
   function choose(next: SavedFilter) {
     setFilter(next);
@@ -67,8 +76,13 @@ export default function SavedScreen() {
 
   function remove(item: MediaItem) {
     const markBefore = marksStore.get()[item.id]?.mark ?? null;
-    setRemoval({ removed: removeSaved(item), markBefore, isSeen: markBefore === "seen" });
-    AccessibilityInfo.announceForAccessibility(`Removed ${item.title}`);
+    const removed = removeSaved(item);
+    // The screen may have been left while the row was sliding away.
+    if (!isFocused.current) return;
+    setRemoval({ removed, markBefore, isSeen: markBefore === "seen" });
+    AccessibilityInfo.announceForAccessibility(
+      `Removed ${item.title}. Undo is at the bottom of the screen.`
+    );
   }
 
   // Taking a title off the list because it was watched isn't a dislike. The mark
@@ -77,6 +91,7 @@ export default function SavedScreen() {
     feelChoice();
     setMark(removed.item, "seen");
     setRemoval({ removed, markBefore, isSeen: true });
+    AccessibilityInfo.announceForAccessibility(`Marked ${removed.item.title} as seen`);
   }
 
   function undo({ removed, markBefore, isSeen }: Undoable) {
@@ -84,6 +99,7 @@ export default function SavedScreen() {
     restoreSaved(removed);
     if (isSeen && markBefore !== "seen") setMark(removed.item, markBefore);
     setRemoval(null);
+    AccessibilityInfo.announceForAccessibility(`${removed.item.title} is back in saved`);
   }
 
   return (

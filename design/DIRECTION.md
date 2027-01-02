@@ -44,7 +44,8 @@ compared.
 - **Motion:** one moment, the front card leaving. It follows the finger and
   tilts a little; let go past a quarter of the screen, or flick it, and it goes
   (300 ms). A button sends it off in 450 ms. The next card
-  grows into place as it leaves. Everything that can be tapped gives
+  grows into place as it leaves. A saved title leaves its list like a card does
+  (300 ms, by swipe or button), and the rows below close the gap (200 ms). Everything that can be tapped gives
   when pressed (110 ms) and springs back slightly (260 ms), wide rows less than
   small buttons. Only opening the details from the card doesn't, because every
   swipe starts there. It is off when the phone asks for less motion.
@@ -86,7 +87,8 @@ compared.
   will do it. The
   bookmark button does the same, and nothing happens to the right. After a title is
   removed, a bar above the tabs offers `Undo` for 6 seconds, or longer if
-  the phone's accessibility settings ask for more time. It also offers `Seen it`,
+  the phone's accessibility settings ask for more time. With a screen reader on, it
+  stays until the next removal or until the screen is left. It also offers `Seen it`,
   because people often take a title off the list once they have watched it. From six
   titles on, when they no longer fit the screen, a row of chips narrows the list
   down: `Type`, `Genre` and `Service` each open their choices below the row, and
