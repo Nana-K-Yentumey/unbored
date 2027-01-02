@@ -1,10 +1,12 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { createGestureController } from "react-native-gesture-handler/jest-utils";
 
 import SavedScreen from "@/app/(tabs)/saved";
 import type { MediaItem } from "@/lib/api";
 import { marksStore, setMark } from "@/lib/history";
 import { savedStore } from "@/lib/saved";
+import { SWIPE_MS } from "@/lib/swipe";
 
 jest.mock("@react-native-async-storage/async-storage", () =>
   jest.requireActual("@react-native-async-storage/async-storage/jest/async-storage-mock")
@@ -59,13 +61,61 @@ async function press(name: string) {
   await fireEvent.press(button(name));
 }
 
+const pass = (ms: number) => act(async () => jest.advanceTimersByTimeAsync(ms));
+
+/** Taps the button at the end of a row, and waits until the row is gone. */
+async function remove(id: string) {
+  await press(`Remove Film ${id} from saved`);
+  await pass(SWIPE_MS);
+}
+
+/** Drags a row sideways and lets go. */
+async function swipe(id: string, translationX: number, { velocityX = 0, canceled = false } = {}) {
+  const finger = createGestureController(`row ${id}`);
+  await act(async () => {
+    finger.begin();
+    finger.activate();
+    finger.update({ translationX });
+    if (canceled) finger.cancel();
+    else finger.end({ translationX, velocityX });
+  });
+  await pass(SWIPE_MS);
+}
+
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
+
+describe("swiping a saved title", () => {
+  it("to the left removes it, and can be undone", async () => {
+    await openWith(title("b"), title("a"));
+    await swipe("b", -400);
+    expect(savedIds()).toEqual(["a"]);
+    await press("Undo removing Film b");
+    expect(savedIds()).toEqual(["b", "a"]);
+  });
+
+  it("removes it after a short flick", async () => {
+    await openWith(title("a"));
+    await swipe("a", -40, { velocityX: -1200 });
+    expect(savedIds()).toEqual([]);
+  });
+
+  it.each([
+    ["a short drag", -60, {}],
+    ["a drag to the right", 400, { velocityX: 1200 }],
+    ["a drag that is flicked back", -40, { velocityX: 1200 }],
+    ["a drag that the phone takes over", -400, { canceled: true }],
+  ])("%s changes nothing", async (_name, translationX, options) => {
+    await openWith(title("a"));
+    await swipe("a", translationX, options);
+    expect(savedIds()).toEqual(["a"]);
+  });
+});
 
 describe("removing a saved title", () => {
   it("can be undone, and puts the title back in its place", async () => {
     await openWith(title("c"), title("b"), title("a"));
-    await press("Remove Film b from saved");
+    await remove("b");
     expect(savedIds()).toEqual(["c", "a"]);
 
     await press("Undo removing Film b");
@@ -76,7 +126,7 @@ describe("removing a saved title", () => {
   it("can say that the title was seen, and undo takes that back too", async () => {
     await openWith(title("a"));
     await act(async () => setMark(title("a"), "hidden"));
-    await press("Remove Film a from saved");
+    await remove("a");
     await press("Seen it, Film a");
     expect(markOf("a")).toBe("seen");
     expect(screen.getByText("Seen it. Removed Film a")).toBeTruthy();
@@ -90,7 +140,7 @@ describe("removing a saved title", () => {
   it("keeps a mark that was there before when it is undone", async () => {
     await openWith(title("a"));
     await act(async () => setMark(title("a"), "seen"));
-    await press("Remove Film a from saved");
+    await remove("a");
     expect(screen.queryByRole("button", { name: "Seen it, Film a" })).toBeNull();
     await press("Undo removing Film a");
     expect(markOf("a")).toBe("seen");
@@ -98,21 +148,21 @@ describe("removing a saved title", () => {
 
   it("offers the way back for six seconds, and only for the last title", async () => {
     await openWith(title("b"), title("a"));
-    await press("Remove Film b from saved");
-    await act(async () => jest.advanceTimersByTimeAsync(4000));
-    await press("Remove Film a from saved");
+    await remove("b");
+    await pass(4000);
+    await remove("a");
     expect(screen.queryByText("Removed Film b")).toBeNull();
 
-    await act(async () => jest.advanceTimersByTimeAsync(4000));
+    await pass(4000);
     expect(screen.getByText("Removed Film a")).toBeTruthy();
-    await act(async () => jest.advanceTimersByTimeAsync(3000));
+    await pass(3000);
     expect(screen.queryByText("Removed Film a")).toBeNull();
     expect(savedIds()).toEqual([]);
   });
 
   it("stops offering the way back when the screen is left", async () => {
     await openWith(title("a"));
-    await press("Remove Film a from saved");
+    await remove("a");
     await act(async () => mockLeaveScreen?.());
     expect(screen.queryByText("Removed Film a")).toBeNull();
   });

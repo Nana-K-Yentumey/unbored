@@ -13,6 +13,7 @@ const ICONS = {
   trailer: { ios: "play.fill", android: "play_arrow", web: "play_arrow" },
   save: { ios: "bookmark", android: "bookmark", web: "bookmark" },
   saved: { ios: "bookmark.fill", android: "bookmark_added", web: "bookmark_added" },
+  remove: { ios: "bookmark.slash", android: "bookmark_remove", web: "bookmark_remove" },
   seen: { ios: "eye", android: "visibility", web: "visibility" },
   hide: { ios: "hand.thumbsdown", android: "thumb_down", web: "thumb_down" },
   undo: { ios: "arrow.uturn.backward", android: "undo", web: "undo" },

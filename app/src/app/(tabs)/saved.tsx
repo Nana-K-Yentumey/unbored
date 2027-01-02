@@ -1,10 +1,12 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { AccessibilityInfo, FlatList, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, StyleSheet, Text, View } from "react-native";
+import Animated, { LinearTransition, ReduceMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { IconButton } from "@/components/icon-button";
 import { RemovedBar, type Removal } from "@/components/removed-bar";
+import { SavedRow } from "@/components/saved-row";
 import { TabRow } from "@/components/tab-row";
 import { TitleRow } from "@/components/title-row";
 import type { MediaItem } from "@/lib/api";
@@ -25,6 +27,9 @@ interface Undoable extends Removal {
   markBefore: Mark | null;
 }
 
+// The rows below a removed one move up.
+const CLOSE_GAP = LinearTransition.duration(200).reduceMotion(ReduceMotion.System);
+
 export default function SavedScreen() {
   const [list, setList] = useState<(typeof LISTS)[number]>("saved");
   const [removal, setRemoval] = useState<Undoable | null>(null);
@@ -38,7 +43,6 @@ export default function SavedScreen() {
 
   function remove(item: MediaItem) {
     const markBefore = marksStore.get()[item.id]?.mark ?? null;
-    feelNext();
     setRemoval({ removed: removeSaved(item), markBefore, isSeen: markBefore === "seen" });
     AccessibilityInfo.announceForAccessibility(`Removed ${item.title}`);
   }
@@ -63,7 +67,8 @@ export default function SavedScreen() {
       <View style={styles.bar}>
         <TabRow values={LISTS} selected={list} onSelect={setList} />
       </View>
-      <FlatList
+      <Animated.FlatList
+        itemLayoutAnimation={CLOSE_GAP}
         // A new list starts at its own top, not where the other was scrolled to.
         key={list}
         data={entries}
@@ -72,16 +77,7 @@ export default function SavedScreen() {
         ListEmptyComponent={<Text style={styles.empty}>{EMPTY[list]}</Text>}
         renderItem={({ item: { item, mark } }) =>
           list === "saved" ? (
-            <TitleRow
-              item={item}
-              action={
-                <IconButton
-                  icon="saved"
-                  label={`Remove ${item.title} from saved`}
-                  onPress={() => remove(item)}
-                />
-              }
-            />
+            <SavedRow item={item} onRemove={() => remove(item)} />
           ) : (
             <TitleRow
               item={item}

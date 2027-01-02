@@ -23,7 +23,8 @@ compared.
 ## Tokens (`app/src/lib/theme.ts`)
 
 - **Background:** near-black, with the card as the only large surface.
-- **Colour:** comes only from the posters. The blurred poster is darkened just
+- **Colour:** comes only from the posters, except for the red behind a saved title
+  that is swiped away. The blurred poster is darkened just
   enough for white text to stay readable over a white one, and more towards
   the bottom, where the text is. The first card has the colour of the pick
   waiting behind it.
@@ -78,8 +79,13 @@ compared.
   length, every where-to-find-it link grouped by stream, rent, buy or read, the
   source link, and the attribution that source requires.
 - **Trailer:** opened from `Trailer`, using YouTube's own player.
-- **Saved:** bookmarked titles, and history with an undo for each mark. After a
-  title is removed, a bar above the tabs offers `Undo` for 6 seconds, or longer if
+- **Saved:** bookmarked titles, and history with an undo for each mark. Swiping a
+  title left removes it, as on the card, where left sends away. Let go past 35% of
+  the width, further than for a card, because a list is also scrolled with the
+  thumb. `Remove` shows behind it on dark red, which turns bright when letting go
+  will do it. The
+  bookmark button does the same, and nothing happens to the right. After a title is
+  removed, a bar above the tabs offers `Undo` for 6 seconds, or longer if
   the phone's accessibility settings ask for more time. It also offers `Seen it`,
   because people often take a title off the list once they have watched it.
 - **Taste:** three questions answered with chips: what you like, favourite

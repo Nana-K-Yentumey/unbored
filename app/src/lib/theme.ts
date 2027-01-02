@@ -28,6 +28,10 @@ export const colors = {
   // Skip and save, which can lie over the edge of a white poster.
   sideButton: "rgba(0, 0, 0, 0.6)",
   error: "#ff8a80",
+  // Behind a title that is swiped off the list: dark, then bright once letting go
+  // removes it. White text is readable on both.
+  remove: "#6e1a1a",
+  removeReady: "#c62828",
 };
 
 export const space = {

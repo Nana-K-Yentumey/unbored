@@ -245,6 +245,8 @@ survive an app restart.
 - [x] Undo for a title removed from Saved, and "Seen it" beside it. Removing a
       title takes back its effect on the weights, as if it was never liked, which
       is wrong for one that was watched and enjoyed.
+- [x] Swipe a saved title to the left to remove it. The button stays, because not
+      everyone can swipe or finds it.
 - [x] API picks at random, weighted by rating, genre weights and a little by
       popularity (`api/src/pick.ts`). Simpler than the ranked score first
       planned: there is too little feedback per person to tune one.
