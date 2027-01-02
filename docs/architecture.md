@@ -87,6 +87,9 @@ something fails. The API's fields and status codes are in [api.md](api.md).
   to its genres, "seen it" adds 0.2, and "not for me" takes away 0.3. A weight
   stays between 0.25 and 2, so no genre disappears or takes over. Skipping
   changes no genre, because it doesn't say what was wrong with the title.
+- **Saved titles aren't dealt again.** The app turns them away when they arrive, so the
+  API never gets the list. An id only joins the ones to leave out, unlabelled, once the
+  API has offered that title. That keeps a narrow taste from getting stuck on it.
 - **Titles you can watch now come first.** Movies and series are searched among those
   that stream in the region, with a subscription or free. Others come up only when
   that leaves nothing. Before this, 15 of 30 picks for Ghana had nowhere to watch

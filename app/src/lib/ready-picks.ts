@@ -35,6 +35,10 @@ const TASTE_SETTLE_MS = 800;
 // How many titles to ask for before giving up on getting one that is new.
 const MAX_ATTEMPTS = 3;
 
+// How many to ask for in all. A saved title the API offers for the first time isn't
+// a failed attempt, because the next request leaves it out.
+const MAX_REQUESTS = 10;
+
 // The API keeps only the first 500.
 const MAX_EXCLUDED = 500;
 
@@ -95,19 +99,25 @@ let failures = 0;
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 let tasteTimer: ReturnType<typeof setTimeout> | undefined;
 let onScreenId: string | undefined;
+// Saved titles the API offered anyway. It isn't told what is saved, so without
+// these a narrow taste would be offered the same ones again and again.
+const turnedAway = new Set<string>();
 
 const inBackground = () => AppState.currentState === "background";
 
-function fits(pick: ReadyPick, taste: Taste, marks: Marks): boolean {
+const isIn = (saved: MediaItem[], id: string) => saved.some((item) => item.id === id);
+
+function fits(pick: ReadyPick, taste: Taste, marks: Marks, saved: MediaItem[]): boolean {
   return (
     pick.tasteKey === tasteKey(taste) &&
     allowedTypes(taste).includes(pick.item.type) &&
-    !marks[pick.item.id]
+    !marks[pick.item.id] &&
+    !isIn(saved, pick.item.id)
   );
 }
 
 const isUsable = (pick: ReadyPick) =>
-  isFresh(pick) && fits(pick, tasteStore.get(), marksStore.get());
+  isFresh(pick) && fits(pick, tasteStore.get(), marksStore.get(), savedStore.get());
 
 const usablePicks = () => readyStore.get().filter(isUsable);
 
@@ -136,7 +146,9 @@ function excludedIds(): string[] {
     .map(([id]) => id);
   const ready = readyStore.get().map((pick) => pick.item.id);
   const shown = shownStore.get().map((title) => title.item.id);
-  return [...new Set([...marked, ...ready, ...shown])].slice(0, MAX_EXCLUDED);
+  const saved = savedStore.get();
+  const offered = [...turnedAway].filter((id) => isIn(saved, id));
+  return [...new Set([...offered, ...marked, ...ready, ...shown])].slice(0, MAX_EXCLUDED);
 }
 
 /** How much each type is liked, going by which of the last titles were saved or seen. */
@@ -180,7 +192,8 @@ function isNew(id: string): boolean {
 
 /** Adds a pick, or nothing if the taste changed so much meanwhile that none would fit. */
 async function fetchPick(load: Pick<Load, "types" | "tasteKey">): Promise<void> {
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+  let attempts = 0;
+  for (let request = 1; request <= MAX_REQUESTS && attempts < MAX_ATTEMPTS; request++) {
     let item: MediaItem;
     try {
       item = await recommend(buildRequest(wantedTypes(load)));
@@ -198,6 +211,8 @@ async function fetchPick(load: Pick<Load, "types" | "tasteKey">): Promise<void> 
       void prefetchCover(item);
       return;
     }
+    if (isIn(savedStore.get(), item.id) && !turnedAway.has(item.id)) turnedAway.add(item.id);
+    else attempts += 1;
   }
   throw new Error("The API only returned titles that can't be shown");
 }
@@ -330,8 +345,9 @@ export function useReadyPicks(): MediaItem[] {
   const picks = useStored(readyStore);
   const taste = useStored(tasteStore);
   const marks = useStored(marksStore);
+  const saved = useStored(savedStore);
   return useMemo(
-    () => picks.filter((pick) => fits(pick, taste, marks)).map((pick) => pick.item),
-    [picks, taste, marks]
+    () => picks.filter((pick) => fits(pick, taste, marks, saved)).map((pick) => pick.item),
+    [picks, taste, marks, saved]
   );
 }

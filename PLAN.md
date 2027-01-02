@@ -240,6 +240,8 @@ survive an app restart.
 - [x] Titles marked seen or not for me never come back. Others stay away for
       the next 100 picks. The app sends up to 500 ids to leave out, and checks
       the answer itself.
+- [x] Saved titles aren't dealt again. They used to come back after 100 other
+      picks. The app turns them away itself, so the list isn't sent.
 - [x] API picks at random, weighted by rating, genre weights and a little by
       popularity (`api/src/pick.ts`). Simpler than the ranked score first
       planned: there is too little feedback per person to tune one.
