@@ -23,6 +23,8 @@ export function GoogleCredit({
         source={{ uri: POWERED_BY_GOOGLE }}
         style={styles.logo}
         contentFit="contain"
+        // It can lie on something that is swiped.
+        draggable={false}
         accessibilityLabel="Powered by Google"
       />
     </View>

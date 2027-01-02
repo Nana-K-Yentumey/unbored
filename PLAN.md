@@ -240,6 +240,22 @@ survive an app restart.
 - [x] Titles marked seen or not for me never come back. Others stay away for
       the next 100 picks. The app sends up to 500 ids to leave out, and checks
       the answer itself.
+- [x] Saved titles aren't dealt again. They used to come back after 100 other
+      picks. The app turns them away itself, so the list isn't sent.
+- [x] Undo for a title removed from Saved, and "Seen it" beside it. Removing a
+      title takes back its effect on the weights, as if it was never liked, which
+      is wrong for one that was watched and enjoyed.
+- [x] Swipe a saved title to the left to remove it. The button stays, because not
+      everyone can swipe or finds it.
+- [x] Filters for saved titles: type, genre and service, which combine, and oldest
+      first. Filters instead of groups, because a title with three genres would be
+      in three groups. A service is the one a title had when it was picked; the
+      screen says so, because nothing refreshes it. The saved date isn't stored,
+      since the order of the list is enough to sort by it.
+- [ ] Take the sixth screenshot of the Play listing again: it shows the Saved
+      screen without the filters.
+- [ ] Look up a title by name. Waits for the testers: it needs a search of every
+      source, a screen, and changes to the privacy policy and the Play answers.
 - [x] API picks at random, weighted by rating, genre weights and a little by
       popularity (`api/src/pick.ts`). Simpler than the ranked score first
       planned: there is too little feedback per person to tune one.

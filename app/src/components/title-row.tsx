@@ -38,6 +38,8 @@ export function TitleRow({
           source={item.posterUrl ? { uri: item.posterUrl } : null}
           cachePolicy={coverCache(item)}
           style={styles.thumbnail}
+          // Or a browser drags the picture away instead of the row.
+          draggable={false}
           contentFit="cover"
         />
         <View style={styles.text}>

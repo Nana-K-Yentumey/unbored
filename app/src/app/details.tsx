@@ -13,7 +13,7 @@ import { JUSTWATCH_CREDIT } from "@/lib/credits";
 import { findCurrent } from "@/lib/current";
 import { useHistory } from "@/lib/history";
 import { metaLine, typeLabel } from "@/lib/labels";
-import { fromJustWatch, openLink, openService } from "@/lib/links";
+import { fromJustWatch, isReadable, openLink, openService } from "@/lib/links";
 import { toggleSaved, useSaved } from "@/lib/saved";
 import { useTaste } from "@/lib/taste";
 import { colors, radius, size, space, type } from "@/lib/theme";
@@ -25,9 +25,6 @@ const GROUPS: { kind: MediaLink["kind"]; title: string }[] = [
 ];
 
 const POSTER_WIDTH = 120;
-
-const isReadable = (item: MediaItem) =>
-  item.type === "manga" || item.type === "comic" || item.type === "book";
 
 // Said when there are no stream, rent or buy links. Things to read often have
 // none, and their source link is enough.

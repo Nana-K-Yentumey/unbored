@@ -11,6 +11,11 @@ export function fromJustWatch(item: Pick<MediaItem, "type">): boolean {
   return item.type === "movie" || item.type === "series";
 }
 
+/** Something to read. Its "stream" links are places to read it. */
+export function isReadable(item: Pick<MediaItem, "type">): boolean {
+  return item.type === "manga" || item.type === "comic" || item.type === "book";
+}
+
 /** The first service that streams it in the person's country, if that is known. */
 export function streamingLink(item: Pick<MediaItem, "type" | "links">): MediaLink | null {
   if (!fromJustWatch(item)) return null;

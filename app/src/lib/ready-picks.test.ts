@@ -328,6 +328,38 @@ describe("titles the API should have left out", () => {
     expect(storedIds()).toEqual(["b", "t1"]);
   });
 
+  test("skip titles that are already saved, and name them only once they were offered", async () => {
+    const saved = [title("old1"), title("old2")];
+    disk.set("saved:v1", JSON.stringify(saved));
+    fetchMock.mockResolvedValueOnce(jsonResponse(title("old1")));
+
+    await startWithDeck();
+
+    expect(storedIds()).toEqual(["t1", "t2"]);
+    expect(sentRequests().map((request) => request.exclude)).toEqual([
+      [],
+      ["old1"],
+      ["old1", "t1"],
+    ]);
+  });
+
+  test("finds a new title even after many that are saved", async () => {
+    const saved = ["s1", "s2", "s3", "s4", "s5"].map((id) => title(id));
+    disk.set("saved:v1", JSON.stringify(saved));
+    for (const item of saved) fetchMock.mockResolvedValueOnce(jsonResponse(item));
+
+    await startWithDeck();
+
+    expect(storedIds()).toEqual(["t1", "t2"]);
+  });
+
+  test("a title that is saved while it is ready isn't dealt", async () => {
+    const app = await startWithDeck();
+    app.saved.toggleSaved(title("t1"));
+
+    await expect(app.picks.takePick()).resolves.toMatchObject({ id: "t2" });
+  });
+
   test("fail the tap after three attempts", async () => {
     const { picks, history, api } = startApp();
     history.setMark(title("marked"), "hidden");

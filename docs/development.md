@@ -268,6 +268,7 @@ app/
     lib/saved.ts, history.ts, taste.ts, ready-picks.ts
     lib/genre-weights.ts     how much each genre is liked, from saves and marks
     lib/type-weights.ts      how much each type is liked, from the last 100 titles
+    lib/saved-filter.ts      which saved titles fit the chosen type, genre and service
     lib/regions.ts           countries with streaming information
     lib/time-zones.ts        the time zones of those countries
     lib/column.ts            the app's width in a wide browser window
@@ -279,6 +280,7 @@ app/
     lib/credits.ts           attribution text
     lib/drag-click.ts        ignores the click a browser adds after a drag
     lib/haptics.ts           vibration on Android
+    lib/swipe.ts             how a swipe feels: distances, speeds and timing
     lib/theme.ts             design tokens: colours, spacing, radius, type
     **/*.test.ts(x)
 ```

@@ -1,4 +1,4 @@
-import type { MediaItem } from "@/lib/api";
+import type { MediaItem, MediaType } from "@/lib/api";
 
 // AniList files Korean and Chinese comics under MANGA; readers call them
 // manhwa and manhua, so the card names them by country of origin.
@@ -6,6 +6,15 @@ const COMIC_NAMES_BY_ORIGIN: Record<string, string> = {
   KR: "Manhwa",
   CN: "Manhua",
   TW: "Manhua",
+};
+
+export const TYPE_PLURALS: Record<MediaType, string> = {
+  movie: "Movies",
+  series: "Series",
+  anime: "Anime",
+  manga: "Manga",
+  comic: "Comics",
+  book: "Books",
 };
 
 /** With its first letter as a capital; the rest is left alone. */

@@ -51,6 +51,33 @@ test("saving before the list is read keeps the stored titles, without a duplicat
   expect(storedTitles().map((item: { id: string }) => item.id)).toEqual(["old", "new", "older"]);
 });
 
+test("a removed title goes back to its place, also when more were saved meanwhile", async () => {
+  disk.set(KEY, JSON.stringify([title("c"), title("b"), title("a")]));
+  const { saved, result } = await renderSaved();
+
+  let removed!: ReturnType<typeof saved.removeSaved>;
+  await act(async () => void (removed = saved.removeSaved(title("b"))));
+  expect(storedTitles()).toEqual([title("c"), title("a")]);
+  await act(async () => saved.toggleSaved(title("d")));
+  await act(async () => saved.restoreSaved(removed));
+
+  expect(result.current.map((item) => item.id)).toEqual(["d", "c", "b", "a"]);
+  expect(storedTitles()).toEqual(result.current);
+});
+
+test("restoring a title that was saved again meanwhile doesn't list it twice", async () => {
+  disk.set(KEY, JSON.stringify([title("b"), title("a")]));
+  const { saved, result } = await renderSaved();
+
+  await act(async () => {
+    const removed = saved.removeSaved(title("a"));
+    saved.toggleSaved(title("a"));
+    saved.restoreSaved(removed);
+  });
+
+  expect(result.current.map((item) => item.id)).toEqual(["a", "b"]);
+});
+
 test("writes only a bookmark of a Google Books title, and shows all of it until a restart", async () => {
   const book = title("gbooks:1", { type: "book" });
   const { saved, result } = await renderSaved();

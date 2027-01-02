@@ -32,6 +32,29 @@ export function toggleSaved(item: MediaItem): void {
   savedStore.update(isSaved ? without : (items) => [item, ...without(items)]);
 }
 
+export interface RemovedTitle {
+  item: MediaItem;
+  /** How many were saved before it, which stays true when more are saved. */
+  older: number;
+}
+
+/** Removes a title, and returns what `restoreSaved` needs to put it back. */
+export function removeSaved(item: MediaItem): RemovedTitle {
+  const items = savedStore.get();
+  const index = items.findIndex((entry) => entry.id === item.id);
+  savedStore.update((now) => now.filter((entry) => entry.id !== item.id));
+  return { item, older: index === -1 ? 0 : items.length - 1 - index };
+}
+
+/** Puts a removed title back where it was, unless it was saved again meanwhile. */
+export function restoreSaved({ item, older }: RemovedTitle): void {
+  savedStore.update((items) => {
+    if (items.some((entry) => entry.id === item.id)) return items;
+    const index = Math.max(0, items.length - older);
+    return [...items.slice(0, index), item, ...items.slice(index)];
+  });
+}
+
 /**
  * The saved titles, newest first. Work out whether a title is saved from this
  * list: the React Compiler caches calls such as isSaved(id) until id changes.
