@@ -8,6 +8,7 @@ import { ConfirmLink } from "@/components/confirm-link";
 import { ListLink } from "@/components/list-link";
 import { fetchServices, type StreamingService } from "@/lib/api";
 import { clearHistory } from "@/lib/history";
+import { TYPE_PLURALS } from "@/lib/labels";
 import { hasStreamingInfo, regionName } from "@/lib/regions";
 import {
   ALL_TYPES,
@@ -18,15 +19,6 @@ import {
   useTaste,
 } from "@/lib/taste";
 import { colors, space, type } from "@/lib/theme";
-
-const PLURALS = {
-  movie: "Movies",
-  series: "Series",
-  anime: "Anime",
-  manga: "Manga",
-  comic: "Comics",
-  book: "Books",
-};
 
 /** Adds the value to the list, or removes it if it is already there. */
 function toggled<Value>(values: Value[], value: Value): Value[] {
@@ -54,7 +46,7 @@ export default function TasteScreen() {
           {ALL_TYPES.map((value) => (
             <Chip
               key={value}
-              label={PLURALS[value]}
+              label={TYPE_PLURALS[value]}
               selected={taste.types.includes(value)}
               onPress={() => toggleType(value)}
             />

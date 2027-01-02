@@ -30,6 +30,8 @@ runs on Android as its own install. It isn't in the Play Store yet. [PLAN.md](PL
 - **It learns, on your phone.** Saving a title, "Seen it" and "Not for me" change how
   often its genres come up, and types you keep skipping get rare. Titles you've marked
   never come back.
+- **A list you can sort out.** Narrow saved titles down by type, genre or streaming
+  service, and swipe away what you're done with, with an undo.
 - **No setup.** The first tap gives a pick. You can also limit picks to some types,
   genres or the streaming services you have.
 - **No accounts, no tracking and no ads of its own.** Your list, history and taste are

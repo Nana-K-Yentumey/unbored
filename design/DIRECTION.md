@@ -87,6 +87,10 @@ compared.
   bookmark button does the same, and nothing happens to the right. After a title is
   removed, a bar above the tabs offers `Undo` for 6 seconds, or longer if
   the phone's accessibility settings ask for more time. It also offers `Seen it`,
-  because people often take a title off the list once they have watched it.
+  because people often take a title off the list once they have watched it. From six
+  titles on, when they no longer fit the screen, a row of chips narrows the list
+  down: `Type`, `Genre` and `Service` each open their choices below the row, and
+  `Oldest first` turns the list around. Filters, not sections: most titles have
+  several genres, so sections would list them more than once.
 - **Taste:** three questions answered with chips: what you like, favourite
   genres, where you watch. Every tap is saved; there is no save button.

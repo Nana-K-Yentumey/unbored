@@ -20,6 +20,8 @@ const ICONS = {
   next: { ios: "shuffle", android: "shuffle", web: "shuffle" },
   discover: { ios: "sparkles", android: "playing_cards", web: "playing_cards" },
   taste: { ios: "slider.horizontal.3", android: "tune", web: "tune" },
+  expand: { ios: "chevron.down", android: "keyboard_arrow_down", web: "keyboard_arrow_down" },
+  collapse: { ios: "chevron.up", android: "keyboard_arrow_up", web: "keyboard_arrow_up" },
   open: { ios: "arrow.up.right", android: "open_in_new", web: "open_in_new" },
   share: { ios: "square.and.arrow.up", android: "share", web: "share" },
   check: { ios: "checkmark", android: "check", web: "check" },

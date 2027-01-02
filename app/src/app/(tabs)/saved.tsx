@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { IconButton } from "@/components/icon-button";
 import { RemovedBar, type Removal } from "@/components/removed-bar";
+import { FilterChoices, SavedFilters } from "@/components/saved-filters";
 import { SavedRow } from "@/components/saved-row";
 import { TabRow } from "@/components/tab-row";
 import { TitleRow } from "@/components/title-row";
@@ -13,13 +14,18 @@ import type { MediaItem } from "@/lib/api";
 import { feelChoice, feelNext } from "@/lib/haptics";
 import { marksStore, setMark, useHistory, type HistoryEntry, type Mark } from "@/lib/history";
 import { removeSaved, restoreSaved, useSaved } from "@/lib/saved";
+import { filterSaved, NO_FILTER, type FilterName, type SavedFilter } from "@/lib/saved-filter";
 import { colors, space, type } from "@/lib/theme";
 
 const LISTS = ["saved", "history"] as const;
 
+// Fewer fit on the screen, and need no sorting out.
+const ENOUGH_TO_FILTER = 6;
+
 const EMPTY = {
   saved: "Tap Save on a card to keep it here for later.",
   history: "Every pick you're shown is listed here, so you can go back to one.",
+  filtered: "Nothing you've saved fits these filters any more.",
 };
 
 /** A removal, with the mark the title had, so that undo can bring both back. */
@@ -33,13 +39,31 @@ const CLOSE_GAP = LinearTransition.duration(200).reduceMotion(ReduceMotion.Syste
 export default function SavedScreen() {
   const [list, setList] = useState<(typeof LISTS)[number]>("saved");
   const [removal, setRemoval] = useState<Undoable | null>(null);
+  const [filter, setFilter] = useState<SavedFilter>(NO_FILTER);
+  const [isOldestFirst, setIsOldestFirst] = useState(false);
+  const [open, setOpen] = useState<FilterName | null>(null);
   const saved = useSaved();
   const history = useHistory();
+
+  const isFiltered = Object.values(filter).some((choice) => choice !== null);
+  // Stays while it is in use, or what it does couldn't be turned off.
+  const showsFilters =
+    list === "saved" && (saved.length >= ENOUGH_TO_FILTER || isFiltered || isOldestFirst);
+  const fitting = filterSaved(saved, filter);
+  const listed = isOldestFirst ? [...fitting].reverse() : fitting;
   const entries: HistoryEntry[] =
-    list === "history" ? history : saved.map((item) => ({ item, mark: null, at: 0 }));
+    list === "history" ? history : listed.map((item) => ({ item, mark: null, at: 0 }));
+  const empty = list === "saved" && isFiltered ? "filtered" : list;
 
   // Elsewhere the title may be saved again, so the offer ends with the screen.
   useFocusEffect(useCallback(() => () => setRemoval(null), []));
+
+  function choose(next: SavedFilter) {
+    setFilter(next);
+    setOpen(null);
+    const count = filterSaved(saved, next).length;
+    AccessibilityInfo.announceForAccessibility(count === 1 ? "1 title" : `${count} titles`);
+  }
 
   function remove(item: MediaItem) {
     const markBefore = marksStore.get()[item.id]?.mark ?? null;
@@ -67,14 +91,29 @@ export default function SavedScreen() {
       <View style={styles.bar}>
         <TabRow values={LISTS} selected={list} onSelect={setList} />
       </View>
+      {showsFilters && (
+        <SavedFilters
+          saved={saved}
+          filter={filter}
+          open={open}
+          isOldestFirst={isOldestFirst}
+          onOpen={setOpen}
+          onOldestFirst={setIsOldestFirst}
+        />
+      )}
       <Animated.FlatList
         itemLayoutAnimation={CLOSE_GAP}
         // A new list starts at its own top, not where the other was scrolled to.
-        key={list}
+        key={[list, open, isOldestFirst, ...Object.values(filter)].join()}
         data={entries}
         keyExtractor={({ item }) => item.id}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={<Text style={styles.empty}>{EMPTY[list]}</Text>}
+        ListHeaderComponent={
+          showsFilters && open ? (
+            <FilterChoices saved={saved} filter={filter} name={open} onChoose={choose} />
+          ) : undefined
+        }
+        ListEmptyComponent={<Text style={styles.empty}>{EMPTY[empty]}</Text>}
         renderItem={({ item: { item, mark } }) =>
           list === "saved" ? (
             <SavedRow item={item} onRemove={() => remove(item)} />

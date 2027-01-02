@@ -81,6 +81,8 @@ export const size = {
   // The smallest comfortable touch target on Android.
   touch: 48,
   icon: 26,
+  // Beside the word on a chip.
+  iconSmall: 18,
   iconLarge: 34,
   // How far each card in the deck shows below the one in front.
   deckStep: 12,

@@ -85,6 +85,69 @@ async function swipe(id: string, translationX: number, { velocityX = 0, canceled
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
 
+/** The titles on screen, from the top. */
+const listedTitles = () =>
+  screen.getAllByRole("button", { name: /^Remove Film/ }).map((row) => row.props.accessibilityLabel);
+const rowsOf = (...ids: string[]) => ids.map((id) => `Remove Film ${id} from saved`);
+
+describe("sorting out the saved titles", () => {
+  const six = () => [
+    title("f", { genres: ["Horror"] }),
+    title("e", { type: "book", genres: ["Romance"] }),
+    title("d", { genres: ["Comedy"] }),
+    title("c", { type: "series", genres: ["Horror"] }),
+    title("b", { genres: ["Comedy"] }),
+    title("a", { genres: ["Horror"] }),
+  ];
+  const choose = (name: string) => fireEvent.press(screen.getByRole("checkbox", { name }));
+
+  it("isn't offered for a short list", async () => {
+    await openWith(...six().slice(1));
+    expect(screen.queryByRole("button", { name: "Genre" })).toBeNull();
+  });
+
+  it("by type and genre together, and a second tap turns one off", async () => {
+    await openWith(...six());
+    await press("Genre");
+    await choose("Horror");
+    expect(listedTitles()).toEqual(rowsOf("f", "c", "a"));
+    expect(screen.queryByRole("checkbox", { name: "Horror" })).toBeNull();
+
+    await press("Type");
+    await choose("Movies");
+    expect(listedTitles()).toEqual(rowsOf("f", "a"));
+
+    await press("Genre, Horror");
+    await choose("Horror");
+    expect(listedTitles()).toEqual(rowsOf("f", "d", "b", "a"));
+  });
+
+  it("oldest first", async () => {
+    await openWith(...six());
+    await choose("Oldest first");
+    expect(listedTitles()).toEqual(rowsOf("a", "b", "c", "d", "e", "f"));
+  });
+
+  it("leaves out a filter that has nothing to choose from", async () => {
+    await openWith(...six());
+    expect(screen.queryByRole("button", { name: "Service" })).toBeNull();
+  });
+
+  it("says so when the last title that fits is removed, and undo brings it back", async () => {
+    await openWith(...six());
+    await press("Genre");
+    await choose("Romance");
+    await remove("e");
+    expect(screen.getByText(/fits these filters any more/)).toBeTruthy();
+
+    await press("Undo removing Film e");
+    expect(listedTitles()).toEqual(rowsOf("e"));
+    await press("Genre, Romance");
+    await choose("Romance");
+    expect(listedTitles()).toEqual(rowsOf("f", "e", "d", "c", "b", "a"));
+  });
+});
+
 describe("swiping a saved title", () => {
   it("to the left removes it, and can be undone", async () => {
     await openWith(title("b"), title("a"));

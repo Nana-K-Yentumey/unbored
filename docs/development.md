@@ -268,6 +268,7 @@ app/
     lib/saved.ts, history.ts, taste.ts, ready-picks.ts
     lib/genre-weights.ts     how much each genre is liked, from saves and marks
     lib/type-weights.ts      how much each type is liked, from the last 100 titles
+    lib/saved-filter.ts      which saved titles fit the chosen type, genre and service
     lib/regions.ts           countries with streaming information
     lib/time-zones.ts        the time zones of those countries
     lib/column.ts            the app's width in a wide browser window
