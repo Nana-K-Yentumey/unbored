@@ -279,6 +279,7 @@ app/
     lib/credits.ts           attribution text
     lib/drag-click.ts        ignores the click a browser adds after a drag
     lib/haptics.ts           vibration on Android
+    lib/swipe.ts             how a swipe feels: distances, speeds and timing
     lib/theme.ts             design tokens: colours, spacing, radius, type
     **/*.test.ts(x)
 ```

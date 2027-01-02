@@ -2,8 +2,6 @@ import { useImperativeHandle, useRef, type ReactNode, type Ref } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
-  Easing,
-  ReduceMotion,
   useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
@@ -20,34 +18,22 @@ import { SideButtons, signOf, type Side } from "@/components/side-buttons";
 import type { MediaItem } from "@/lib/api";
 import { useColumnWidth } from "@/lib/column";
 import { ignoreClickAfterDrag } from "@/lib/drag-click";
+import { DRAG_START, pause, springBack, SWIPE_MS, SWIPE_VELOCITY, timing } from "@/lib/swipe";
 import { colors, radius, size, space } from "@/lib/theme";
 
 const IS_WEB = Platform.OS === "web";
 
 const PEEKS = 2;
 
-// How long a card takes to leave after a button, and after a swipe, which has
-// already covered part of the way.
+// How long a card takes to leave after a button.
 const BUTTON_MS = 450;
-const SWIPE_MS = 300;
 // How long a tapped side button takes to fill in, before it fades with the card.
 const FILL_MS = 140;
 
-// Let go past this share of the width, or faster than this, and it leaves.
+// Let go past this share of the width, and it leaves.
 const SWIPE_DISTANCE = 0.25;
-const SWIPE_VELOCITY = 800; // points per second
-// Less than this is a tap that slipped, or a drag up or down.
-const DRAG_START = 14;
 
 const TILT_DEGREES = 12;
-
-const timing = (duration: number) => {
-  "worklet";
-  return { duration, easing: Easing.out(Easing.quad), reduceMotion: ReduceMotion.System };
-};
-const springBack = { duration: 350, dampingRatio: 0.8, reduceMotion: ReduceMotion.System };
-
-const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export interface DeckHandle {
   /** Sends the front card away. Resolves when it is gone. */
